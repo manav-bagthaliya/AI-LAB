@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philoneos AI Lab – GDPR First AI Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0c10;
+    --ink-soft: #1a1d26;
+    --slate: #252a35;
+    --mist: #8b92a5;
+    --ghost: #c5c9d4;
+    --ice: #f0f2f7;
+    --white: #ffffff;
+    --gold: #c8a96e;
+    --gold-light: #e8c98a;
+    --teal: #2dd4bf;
+    --teal-dim: #14b8a6;
+    --crimson: #e85d4a;
+    --accent-blue: #3b82f6;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--ink);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(200,169,110,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s ease, width 0.3s ease, height 0.3s ease;
+    transform: translate(-50%, -50%);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 4rem;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(200,169,110,0.12);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mist);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    border: none;
+    padding: 0.65rem 1.5rem;
+    cursor: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 70% 50%, rgba(200,169,110,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 10% 80%, rgba(45,212,191,0.04) 0%, transparent 60%),
+      linear-gradient(160deg, #0a0c10 0%, #0f1219 50%, #0a0c10 100%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,169,110,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,169,110,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10rem 4rem 6rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid rgba(45,212,191,0.3);
+    padding: 0.4rem 0.9rem;
+    margin-bottom: 2.5rem;
+    width: fit-content;
+    animation: fadeInUp 0.8s ease forwards;
+    opacity: 0;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.8s ease 0.15s forwards;
+    opacity: 0;
+  }
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .hero-headline .line-accent {
+    display: block;
+    font-weight: 600;
+  }
+
+  .hero-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--mist);
+    max-width: 480px;
+    margin-bottom: 3rem;
+    animation: fadeInUp 0.8s ease 0.3s forwards;
+    opacity: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    animation: fadeInUp 0.8s ease 0.45s forwards;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--gold);
+    border: none;
+    padding: 1rem 2.2rem;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.4s;
+  }
+  .btn-primary:hover::after { left: 100%; }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,169,110,0.3); }
+
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ghost);
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 1rem 2rem;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    padding: 8rem 4rem 4rem 2rem;
+    animation: fadeInUp 0.8s ease 0.5s forwards;
+    opacity: 0;
+  }
+
+  .hero-visual {
+    width: 100%;
+    max-width: 460px;
+    position: relative;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 300px; height: 300px;
+    background: rgba(200,169,110,0.12);
+    top: -50px; right: -50px;
+    animation: drift 8s ease-in-out infinite;
+  }
+  .orb-2 {
+    width: 200px; height: 200px;
+    background: rgba(45,212,191,0.08);
+    bottom: 0; left: -30px;
+    animation: drift 10s ease-in-out infinite reverse;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(20px, -20px); }
+  }
+
+  .data-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,169,110,0.15);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    backdrop-filter: blur(10px);
+  }
+  .data-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--gold);
+  }
+  .data-card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-bottom: 0.5rem;
+  }
+  .data-card-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .data-card-value span { color: var(--gold); }
+
+  .shield-badge {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(45,212,191,0.06);
+    border: 1px solid rgba(45,212,191,0.2);
+    padding: 1.2rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .shield-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .shield-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--teal);
+    letter-spacing: 0.05em;
+    line-height: 1.6;
+  }
+  .shield-text strong {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION COMMONS */
+  section { position: relative; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .section-label::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-title strong { font-weight: 600; }
+
+  /* SOCIAL PROOF */
+  .social-proof {
+    background: linear-gradient(135deg, rgba(200,169,110,0.06) 0%, transparent 60%);
+    border-top: 1px solid rgba(200,169,110,0.1);
+    border-bottom: 1px solid rgba(200,169,110,0.1);
+    padding: 6rem 4rem;
+  }
+
+  .quote-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem;
+    line-height: 0.8;
+    color: var(--gold);
+    opacity: 0.4;
+    font-style: italic;
+  }
+
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 2vw, 2rem);
+    line-height: 1.5;
+    color: var(--ice);
+    margin-bottom: 2rem;
+  }
+
+  .quote-source {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+  }
+  .quote-source span {
+    color: var(--gold);
+    display: block;
+    margin-top: 0.3rem;
+  }
+
+  .stars {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+  .star { color: var(--gold); font-size: 0.9rem; }
+
+  /* VALUE PROPS */
+  .value-section {
+    padding: 8rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .value-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: end;
+    margin-bottom: 5rem;
+  }
+
+  .value-sub {
+    font-size: 0.8rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--mist);
+    margin-top: 1rem;
+  }
+
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(200,169,110,0.08);
+    border: 1px solid rgba(200,169,110,0.08);
+  }
+
+  .value-card {
+    background: var(--ink);
+    padding: 2.5rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .value-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0%;
+    height: 2px;
+    background: var(--gold);
+    transition: width 0.4s ease;
+  }
+  .value-card:hover { background: rgba(200,169,110,0.04); }
+  .value-card:hover::after { width: 100%; }
+
+  .value-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(200,169,110,0.2);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .value-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.8rem;
+    color: var(--white);
+  }
+
+  .value-card-text {
+    font-size: 0.72rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--mist);
+  }
+
+  .value-tag {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid rgba(45,212,191,0.25);
+    padding: 0.25rem 0.6rem;
+  }
+
+  /* HOW IT WORKS */
+  .how-section {
+    background: var(--ink-soft);
+    padding: 8rem 4rem;
+  }
+
+  .how-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .how-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+  .how-header .section-label { justify-content: center; }
+  .how-header .section-label::after { display: none; }
+  .how-header .section-label::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .steps-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: relative;
+    gap: 0;
+  }
+
+  .steps-container::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold), transparent);
+    opacity: 0.2;
+  }
+
+  .step {
+    padding: 0 1.5rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .step-dot {
+    width: 80px;
+    height: 80px;
+    background: var(--ink);
+    border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--gold);
+    position: relative;
+    z-index: 1;
+    background: var(--ink-soft);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .step:hover .step-dot {
+    border-color: var(--gold);
+    box-shadow: 0 0 30px rgba(200,169,110,0.2);
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.8rem;
+  }
+
+  .step-text {
+    font-size: 0.7rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--mist);
+  }
+
+  /* FEATURES */
+  .features-section {
+    padding: 8rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .feat-card {
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+    background: rgba(255,255,255,0.01);
+  }
+  .feat-card:hover {
+    border-color: rgba(200,169,110,0.3);
+    transform: translateY(-4px);
+  }
+
+  .feat-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+
+  .feat-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+    line-height: 1.3;
+  }
+
+  .feat-text {
+    font-size: 0.68rem;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--mist);
+  }
+
+  /* USE CASES */
+  .cases-section {
+    background: var(--ink-soft);
+    padding: 8rem 4rem;
+  }
+
+  .cases-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .cases-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .case-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    cursor: none;
+  }
+  .case-card:hover { border-color: rgba(200,169,110,0.25); }
+
+  .case-card.featured {
+    grid-row: 1 / 3;
+    background: linear-gradient(160deg, rgba(200,169,110,0.07) 0%, rgba(200,169,110,0.02) 100%);
+    border-color: rgba(200,169,110,0.15);
+  }
+
+  .case-tag {
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,169,110,0.2);
+    padding: 0.3rem 0.7rem;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+  }
+
+  .case-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .case-card.featured .case-title {
+    font-size: 2.5rem;
+  }
+
+  .case-text {
+    font-size: 0.7rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--mist);
+  }
+
+  .case-arrow {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(200,169,110,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 1.1rem;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .case-card:hover .case-arrow {
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  /* ENGAGEMENT */
+  .engage-section {
+    padding: 8rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .engage-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .engage-card {
+    padding: 3rem 2.5rem;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .engage-card:hover { transform: translateY(-4px); }
+  .engage-card.highlighted {
+    background: linear-gradient(160deg, rgba(200,169,110,0.08) 0%, transparent);
+    border-color: rgba(200,169,110,0.25);
+  }
+
+  .engage-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-bottom: 0.8rem;
+  }
+
+  .engage-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .engage-text {
+    font-size: 0.7rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--mist);
+    margin-bottom: 1.5rem;
+  }
+
+  .engage-tag {
+    font-size: 0.62rem;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .engage-tag::before { content: '→'; }
+
+  /* QUOTE BUILDER */
+  .quote-section {
+    background: linear-gradient(160deg, rgba(200,169,110,0.07) 0%, rgba(10,12,16,1) 50%);
+    border-top: 1px solid rgba(200,169,110,0.1);
+    padding: 8rem 4rem;
+    text-align: center;
+  }
+
+  .quote-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .quote-inner .section-label { justify-content: center; }
+  .quote-inner .section-label::after { display: none; }
+  .quote-inner .section-label::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .quote-subtitle {
+    font-size: 0.78rem;
+    font-weight: 300;
+    line-height: 1.9;
+    color: var(--mist);
+    margin-bottom: 3rem;
+  }
+
+  .quote-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-group label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0.85rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: none;
+  }
+  .form-group select option { background: var(--ink-soft); }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: rgba(200,169,110,0.4);
+  }
+  .form-group textarea { min-height: 100px; resize: vertical; }
+
+  /* FOOTER */
+  footer {
+    background: #060709;
+    border-top: 1px solid rgba(200,169,110,0.08);
+    padding: 5rem 4rem 3rem;
+  }
+
+  .footer-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 4rem;
+  }
+
+  .footer-brand .logo {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .footer-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--mist);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-gdpr {
+    font-size: 0.62rem;
+    color: var(--mist);
+    opacity: 0.6;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .gdpr-dot {
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .footer-col-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .footer-links a {
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: var(--mist);
+    text-decoration: none;
+    transition: color 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    font-size: 0.62rem;
+    color: var(--mist);
+    opacity: 0.5;
+    letter-spacing: 0.08em;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 1rem;
+  }
+  .social-link {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--mist);
+    font-size: 0.75rem;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .social-link:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(200,169,110,0.15), transparent);
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Philo<span>neos</span></a>
+  <ul class="nav-links">
+    <li><a href="#value">Platform</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#cases">Use Cases</a></li>
+    <li><a href="#engage">Programs</a></li>
+  </ul>
+  <button class="nav-cta">Request Access</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-left">
+    <div class="hero-badge">GDPR-First AI Engine</div>
+    <h1 class="hero-headline">
+      Unleash AI to<br>
+      <em>Transform Business</em><br>
+      <span class="line-accent">Potential Into Real Impact</span>
+    </h1>
+    <p class="hero-sub">
+      A fully proprietary AI platform deployed in your private cloud — where your data never leaves your control. From ideation to scalable AI solutions, Philoneos is your strategic partner.
+    </p>
+    <div class="hero-actions">
+      <a href="#quote-builder" class="btn-primary">Build My Quote →</a>
+      <a href="#cases" class="btn-ghost">See Use Cases</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="data-card">
+        <div class="data-card-label">Deployment Mode</div>
+        <div class="data-card-value">Private Cloud <span>/ Secure Sandbox</span></div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-label">Data Sovereignty</div>
+        <div class="data-card-value">100% <span>Your Control</span></div>
+      </div>
+      <div class="data-card">
+        <div class="data-card-label">Architecture</div>
+        <div class="data-card-value">Extensible <span>Multi-Agent</span></div>
+      </div>
+      <div class="shield-badge">
+        <svg class="shield-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 3L5 8V18C5 25.18 10.58 31.89 18 34C25.42 31.89 31 25.18 31 18V8L18 3Z" stroke="#2dd4bf" stroke-width="1.5" fill="none"/>
+          <path d="M13 18L16 21L23 14" stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="shield-text">
+          <strong>GDPR Compliant by Design</strong>
+          Your AI. Your Data. Your Control. Always.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<div class="divider"></div>
+<section class="social-proof">
+  <div class="quote-container">
+    <div class="quote-mark">"</div>
+    <div>
+      <div class="stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="quote-text">
+        It helped us align business pain points and growth goals into Top 3 clear AI impact areas — something we had been struggling to define for months. Philoneos turned ambiguity into an actionable AI roadmap.
+      </p>
+      <div class="quote-source">
+        Chief Strategy Officer
+        <span>European Financial Services Group</span>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- VALUE PROPS -->
+<div class="value-section reveal" id="value">
+  <div class="value-header">
+    <div>
+      <div class="section-label">Why Philoneos</div>
+      <h2 class="section-title">Not <em>generic.</em><br><strong>Genuinely yours.</strong></h2>
+    </div>
+    <p class="value-sub">
+      Most AI platforms share infrastructure, models, and data pathways. Philoneos is built on a fundamentally different premise: your AI environment is fully isolated, fully owned, and fully extensible — starting exactly where you are.
+    </p>
+  </div>
+  <div class="value-grid">
+    <div class="value-card">
+      <div class="value-num">01</div>
+      <div class="value-card-title">GDPR-First Architecture</div>
+      <p class="value-card-text">Privacy and compliance are not afterthoughts — they are foundational design principles baked into every layer of the platform.</p>
+      <span class="value-tag">Compliance Ready</span>
+    </div>
+    <div class="value-card">
+      <div class="value-num">02</div>
+      <div class="value-card-title">Fully Proprietary Solution</div>
+      <p class="value-card-text">No shared models. No data pooling. Your AI engine is yours alone — trained, tuned, and deployed in your private environment.</p>
+      <span class="value-tag">100% Isolated</span>
+    </div>
+    <div class="value-card">
+      <div class="value-num">03</div>
+      <div class="value-card-title">Start Small, Scale Big</div>
+      <p class="value-card-text">Our modular architecture means you can begin with a single use case and expand organically as your AI maturity grows.</p>
+      <span class="value-tag">Extensible by Design</span>
+    </div>
+    <div class="value-card">
+      <div class="value-num">04</div>
+      <div class="value-card-title">Private Cloud Deployment</div>
+      <p class="value-card-text">Deployed within your secure cloud perimeter or dedicated sandbox. Your data never traverses external infrastructure.</p>
+      <span class="value-tag">Secure by Default</span>
+    </div>
+    <div class="value-card">
+      <div class="value-num">05</div>
+      <div class="value-card-title">Strategic Partnership</div>
+      <p class="value-card-text">We act as your AI sparring partner — from raw idea to deployed solution, offering mentorship, co-creation, or full handover.</p>
+      <span class="value-tag">Expert Guided</span>
+    </div>
+    <div class="value-card">
+      <div class="value-num">06</div>
+      <div class="value-card-title">Real Business Impact</div>
+      <p class="value-card-text">We measure success by tangible outcomes: revenue created, costs reduced, decisions accelerated — not AI demos.</p>
+      <span class="value-tag">Outcome Focused</span>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="how-inner reveal">
+    <div class="how-header">
+      <div class="section-label">The Process</div>
+      <h2 class="section-title">From <em>idea</em> to <strong>impact</strong></h2>
+    </div>
+    <div class="steps-container">
+      <div class="step">
+        <div class="step-dot">1</div>
+        <div class="step-title">Discover & Align</div>
+        <p class="step-text">We map your business pain points, goals, and data landscape. Together we define your Top 3 AI impact areas with precision.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">2</div>
+        <div class="step-title">Design & Architect</div>
+        <p class="step-text">Your private AI environment is architected — agents selected, workflows designed, integrations scoped to your infrastructure.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">3</div>
+        <div class="step-title">Build & Deploy</div>
+        <p class="step-text">We deploy to your secure cloud, build initial agents, and configure orchestration. You see working solutions, not presentations.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">4</div>
+        <div class="step-title">Expand & Evolve</div>
+        <p class="step-text">As your team grows in AI capability, so does the platform. Add agents, extend workflows, and scale across the enterprise.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section reveal" id="features">
+  <div class="section-label">Platform Capabilities</div>
+  <h2 class="section-title">Everything you need.<br><em>Nothing you don't.</em></h2>
+  <div class="features-grid">
+    <div class="feat-card">
+      <span class="feat-icon">🧠</span>
+      <div class="feat-title">AI Lab Platform Access</div>
+      <p class="feat-text">A full-featured environment where your team builds, tests, and manages AI workflows from a single interface.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🤝</span>
+      <div class="feat-title">Mentorship & Training</div>
+      <p class="feat-text">Hands-on guidance from AI experts. We build your team's capability alongside the platform — not in isolation from it.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">⚡</span>
+      <div class="feat-title">Built-In Agent Library</div>
+      <p class="feat-text">Pre-built AI agents ready to deploy. From data analysts to customer interaction agents — activate what you need, when you need it.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔀</span>
+      <div class="feat-title">Workflow Design Studio</div>
+      <p class="feat-text">Turn business ideas into working automated flows. A visual canvas where operations become intelligence.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📋</span>
+      <div class="feat-title">Personalized Quote Builder</div>
+      <p class="feat-text">Configure your exact engagement model — scope, agents, deployment, and training — and receive a transparent custom quote.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🌐</span>
+      <div class="feat-title">Multi-Agent Orchestration</div>
+      <p class="feat-text">Coordinate multiple specialized AI agents working in concert to handle complex, multi-step business processes end-to-end.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">👤</span>
+      <div class="feat-title">My Digital Twin</div>
+      <p class="feat-text">Create an AI representation of your expertise — an always-available version of your key people's knowledge and decision patterns.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">💡</span>
+      <div class="feat-title">Ideation & Sparring Partner</div>
+      <p class="feat-text">From raw concept to structured solution. We challenge, refine, and help crystallize your AI strategy before a single line of code is written.</p>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="cases-section" id="cases">
+  <div class="cases-inner reveal">
+    <div class="section-label">Use Cases</div>
+    <h2 class="section-title">Real problems.<br><em>Real solutions.</em></h2>
+    <div class="cases-grid">
+      <div class="case-card featured">
+        <div class="case-tag">Flagship Use Case</div>
+        <h3 class="case-title">My Digital Twin</h3>
+        <p class="case-text">Imagine having an AI that embodies your expertise, your communication style, and your decision logic. Always available. Always on-brand. Your Digital Twin handles queries, assists customers, onboards staff, and operates as a scalable extension of your most valuable resource: your people's knowledge.</p>
+        <div class="case-arrow">→</div>
+      </div>
+      <div class="case-card">
+        <div class="case-tag">Operations</div>
+        <h3 class="case-title">Intelligent Workflow Automation</h3>
+        <p class="case-text">Complex multi-step processes orchestrated by specialized agents — reducing manual effort and accelerating throughput.</p>
+        <div class="case-arrow">→</div>
+      </div>
+      <div class="case-card">
+        <div class="case-tag">Strategy</div>
+        <h3 class="case-title">AI Impact Discovery</h3>
+        <p class="case-text">Structured sparring sessions that turn scattered ideas into a prioritized AI roadmap with measurable business cases.</p>
+        <div class="case-arrow">→</div>
+      </div>
+      <div class="case-card">
+        <div class="case-tag">Customer Experience</div>
+        <h3 class="case-title">Personalized AI Interactions</h3>
+        <p class="case-text">Customer-facing agents that are trained on your brand, your products, and your tone — not generic chatbots.</p>
+        <div class="case-arrow">→</div>
+      </div>
+      <div class="case-card">
+        <div class="case-tag">Knowledge Management</div>
+        <h3 class="case-title">Enterprise Knowledge Graph</h3>
+        <p class="case-text">Capture, structure, and make discoverable the institutional knowledge that lives in documents, systems, and people's heads.</p>
+        <div class="case-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGAGEMENT MODELS -->
+<section class="engage-section reveal" id="engage">
+  <div class="section-label">Engagement Models</div>
+  <h2 class="section-title">Your terms.<br><em>Your pace.</em></h2>
+  <div class="engage-cards">
+    <div class="engage-card">
+      <div class="engage-label">Model 01</div>
+      <div class="engage-title">We Build</div>
+      <p class="engage-text">You define the outcomes. We architect, build, and deploy your AI platform — fully managed, fully delivered. Ideal for organizations wanting results without the overhead.</p>
+      <div class="engage-tag">Full delivery & ownership transfer</div>
+    </div>
+    <div class="engage-card highlighted">
+      <div class="engage-label">Model 02 — Most Popular</div>
+      <div class="engage-title">We Co-Create</div>
+      <p class="engage-text">A true partnership. Our experts work side-by-side with your team — building capability and product simultaneously. Knowledge stays with your organization.</p>
+      <div class="engage-tag">Best for long-term AI capability growth</div>
+    </div>
+    <div class="engage-card">
+      <div class="engage-label">Model 03</div>
+      <div class="engage-title">You Manage</div>
+      <p class="engage-text">We set up the platform and equip your team to run it independently. Ongoing access to the agent library, updates, and expert support when you need it.</p>
+      <div class="engage-tag">Full autonomy with safety net</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE BUILDER -->
+<section class="quote-section" id="quote-builder">
+  <div class="quote-inner reveal">
+    <div class="section-label">Personalized Quotation</div>
+    <h2 class="section-title">Build your<br><em>custom AI program</em></h2>
+    <p class="quote-subtitle">
+      Tell us where you are and where you want to go. We'll craft a tailored proposal — scope, pricing, timeline, and engagement model — built precisely for your situation.
+    </p>
+    <div class="quote-form">
+      <div class="form-group">
+        <label>First Name</label>
+        <input type="text" placeholder="Your first name">
+      </div>
+      <div class="form-group">
+        <label>Company</label>
+        <input type="text" placeholder="Your organization">
+      </div>
+      <div class="form-group">
+        <label>Industry</label>
+        <select>
+          <option value="">Select your industry</option>
+          <option>Financial Services</option>
+          <option>Healthcare & Life Sciences</option>
+          <option>Manufacturing</option>
+          <option>Retail & E-Commerce</option>
+          <option>Professional Services</option>
+          <option>Technology</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Engagement Model</label>
+        <select>
+          <option value="">Preferred model</option>
+          <option>We Build – Full Delivery</option>
+          <option>We Co-Create – Partnership</option>
+          <option>You Manage – Self-Directed</option>
+          <option>Not Sure – Advise Me</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Primary AI Goal or Challenge</label>
+        <textarea placeholder="Describe what you're trying to solve or achieve with AI..."></textarea>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%; display:block; text-align:center; font-size:0.85rem; padding:1.2rem;">
+      Request My Personalized Quote →
+    </button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">Philo<span>neos</span></a>
+      <p class="footer-tagline">"Unleash AI to Transform Business Potential Into Real Impact"</p>
+      <div class="footer-gdpr">
+        <div class="gdpr-dot"></div>
+        GDPR Compliant — Data Sovereignty Guaranteed
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Platform</div>
+      <ul class="footer-links">
+        <li><a href="#">AI Lab Access</a></li>
+        <li><a href="#">Agent Library</a></li>
+        <li><a href="#">Workflow Studio</a></li>
+        <li><a href="#">Multi-Agent Orchestration</a></li>
+        <li><a href="#">My Digital Twin</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Programs</div>
+      <ul class="footer-links">
+        <li><a href="#">We Build</a></li>
+        <li><a href="#">We Co-Create</a></li>
+        <li><a href="#">You Manage</a></li>
+        <li><a href="#">Mentorship & Training</a></li>
+        <li><a href="#">Ideation Workshop</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">hello@philoneos.ai</a></li>
+        <li><a href="#">Book a Discovery Call</a></li>
+        <li><a href="#">GDPR & Data Policy</a></li>
+        <li><a href="#">Privacy Statement</a></li>
+        <li><a href="#">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Philoneos AI Lab. All rights reserved. Proprietary Platform.</div>
+    <div class="footer-social">
+      <a href="#" class="social-link">in</a>
+      <a href="#" class="social-link">X</a>
+      <a href="#" class="social-link">@</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2.5)';
+      ring.style.width = '60px';
+      ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
